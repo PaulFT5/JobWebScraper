@@ -54,7 +54,7 @@ def count_fully_populated_jobs(cursor):
 def get_available_for_extraction(cursor, limit):
     cursor.execute(
         "SELECT slug, description FROM Jobs "
-        "WHERE description IS NOT NULL AND required_skills IS NULL"
+        "WHERE description IS NOT NULL AND required_skills IS NULL AND available = 1"
         " LIMIT ?",
         (limit,)
     )

@@ -1,5 +1,9 @@
 name: Daily Skill Extraction
 
+concurrency:
+  group: jobs-database
+  cancel-in-progress: false
+
 on:
   schedule:
     - cron: "0 4 * * *"   # every day, 4:00 AM UTC
