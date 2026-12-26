@@ -1,5 +1,9 @@
 name: Weekly Job Scrape
 
+concurrency:
+  group: jobs-database
+  cancel-in-progress: false
+
 on:
   schedule:
     - cron: "0 3 * * 1"   # Monday, 3:00 AM UTC

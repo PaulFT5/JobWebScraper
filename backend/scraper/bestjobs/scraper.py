@@ -100,6 +100,7 @@ def additional_info(slug_list, cursor, conn):
     stats = {"fetched_ok": 0, "http_failed": 0, "description_missing": 0}
 
     for slug in slug_list:
+        time.sleep(delay)
         url = base_url + slug
 
         response, soup = get_response(url)
