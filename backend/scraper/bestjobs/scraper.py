@@ -23,11 +23,11 @@ def get_experience_level(soup):
 
 def get_description(soup):
     try:
-        description = soup.find("div", class_="mt-8 pt-8 border-t border-input break-words prose job-description text-sm")
+        description = soup.select_one(".job-description")
         elements = description.find_all(["p", "li"])
         parts = []
         for el in elements:
-            text = el.get_text(strip=True)
+            text = el.get_text(" ", strip=True)
             if not text:
                 continue
             if el.name == "li":
@@ -84,6 +84,13 @@ def json_response(url, domain_name, domain_id, city, work_type_name, work_type_i
             conn.commit()
 
     return new_slugs, slug_list
+
+def backfill_descriptions(cursor, conn, limit=5):
+    cursor.execute(
+        "SELECT slug FROM Jobs WHERE description IS NULL AND available = 1 "
+        "ORDER BY scraped_date DESC LIMIT ?", (limit,))
+    slugs = [row[0] for row in cursor.fetchall()]
+    return additional_info(slugs, cursor, conn)
 
 def additional_info(slug_list, cursor, conn):
     config = load_config()
