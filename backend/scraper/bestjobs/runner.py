@@ -2,7 +2,7 @@ import asyncio
 import time
 from backend.database.connection import database_connect
 from backend.database.repositories.jobExtractionRepository import reset_all_availability, mark_available
-from backend.scraper.bestjobs.scraper import json_response, additional_info
+from backend.scraper.bestjobs.scraper import json_response, additional_info, backfill_descriptions
 from backend.services.notifier_service import sender
 from backend.utils.generate_urls import generate_urls
 
@@ -45,6 +45,9 @@ async def runner():
             totals["availability_updated"] = True
         else:
             print(f"{totals['listings_failed']} listing(s) failed, availability left unchanged")
+
+        backfill_stats = backfill_descriptions(cursor, conn)
+        print("Backfill:", backfill_stats)
 
     except Exception as e:
         print(f"Error during parser() execution: {e}")
