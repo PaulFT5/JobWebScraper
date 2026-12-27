@@ -20,7 +20,7 @@
     "methods": ["exact", "fuzzy"],
     "gap_acceptance_min": 5,
     "fuzzy_min_length": 4,
-    "embedding_floor": 0.80
+    "embedding_floor": 0.90
   },
   "seniority": {
     "job_level_map": {

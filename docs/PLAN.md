@@ -355,7 +355,7 @@ Do them in this order. Each step has a check; do not go on until it passes.
 
 - Wrong matches above 0.80: docker → *dock operations* (0.898), erp → *SAP R3* (0.887), c → *Objective-C* (0.863), outlook → "outlook time" (0.878, though its concept is acceptable), word → *identify new words* (0.808), ppap → *LDAP* (0.801), iso 27000 → "iso 14000" (0.817).
 - Right matches: microsoft word → *use word processing software* (0.954), inventory management → *manage inventory* (0.956), autocad → *CAD software* (0.961), payroll processing → *manage payroll* (0.877), seo → *search engine optimisation* (0.841).
-- Right and wrong overlap between 0.84 and 0.90, so no single floor separates them. *Proposal:* floor **0.90**, plus the planned overrides / acronym list for the most frequent skills below it (excel, powerpoint, seo, docker, erp).
+- Right and wrong overlap between 0.84 and 0.90, so no single floor separates them. *Proposal → decided 2026-12-27 (user):* floor **0.90**, plus the planned overrides / acronym list for the most frequent skills below it (excel, powerpoint, seo, docker, erp).
 - Digit rule: 72 of the 4,875 skills accepted at 0.80 have different numbers from their match.
 - Speed on this PC (4 threads): encoding all 99,873 ESCO keys took **10 minutes** (once), encoding the 7,438 skills 28 s, one search 8 ms.
 
@@ -456,9 +456,9 @@ get_model().encode(texts, batch_size=128, normalize_embeddings=True)
 - **The model downloads again:** `cache_folder` was not passed, or step 1 is missing.
 
 ## Progress
-- [ ] Step 1 — absolute folders
-- [ ] Step 2 — `embeddings.py`
-- [ ] Step 3 — embedding step in `ground()`
-- [ ] Step 4 — floor checked by hand
+- [x] Step 1 — absolute folders — done 2026-12-26
+- [x] Step 2 — `embeddings.py` — done 2026-12-27
+- [x] Step 3 — embedding step in `ground()` — done 2026-12-27
+- [ ] Step 4 — floor checked by hand — floor set to 0.90 on 2026-12-27; hand-labelled table still open
 - [ ] Step 5 — cosine cells
 - [ ] Step 6 — jobs regrounded, before/after stats saved
