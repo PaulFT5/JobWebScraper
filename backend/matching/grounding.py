@@ -4,6 +4,7 @@ from dataclasses import replace
 from rapidfuzz import process, fuzz
 from functools import lru_cache
 from backend.matching.config import get_config
+from backend.matching.embeddings import esco_vectors, encode
 from backend.matching.esco.index import index_lookup_table, exact_match
 from backend.matching.match_result_object import MatchResult
 from backend.matching.normalization import qualifier_remover
@@ -70,6 +71,45 @@ def fuzzy_match(skill, table=None):
                            candidates=tuple(sorted(best_uris)), label_kind=table[best_key]["kind"], score=best_score)
 
 
+def embedding_match(skill, table=None):
+    if table is None:
+        table = index_lookup_table()
+    floor = get_config()["grounding"]["embedding_floor"]
+
+    # 1. same simplified form as the ESCO keys
+    key = qualifier_remover(skill or "")
+    not_found = MatchResult(status="not found", simplified_key=key, method="embedding")
+    if not key:
+        return not_found
+
+    # 2. compare with every ESCO key and take the closest
+    keys, matrix = esco_vectors()
+    scores = matrix @ encode([key])[0]
+    best = int(scores.argmax())
+    best_score = float(scores[best])
+
+    # 3. not similar enough
+    if best_score < floor:
+        return not_found
+
+    # numbers must be equal, as in fuzzy_match (iso 27000 is not iso 14000)
+    best_key = keys[best]
+    if re.findall(r"\d+", key) != re.findall(r"\d+", best_key):
+        return not_found
+
+    # 4. key -> ESCO concept(s)
+    entry = table[best_key]
+    uris = entry["uris"]
+    score = round(best_score * 100, 1)
+
+    if len(uris) == 1:
+        (concept,) = uris
+        return MatchResult(status="match", simplified_key=key, method="embedding",
+                           concept=concept, label_kind=entry["kind"], score=score)
+    return MatchResult(status="ambiguous", simplified_key=key, method="embedding",
+                       candidates=tuple(sorted(uris)), label_kind=entry["kind"], score=score)
+
+
 @lru_cache(maxsize=1)
 def build_valid_keys(min_len):
     table = index_lookup_table()
@@ -99,6 +139,8 @@ def ground(skill):
         res = replace(res, score=100.0)
     else:
         res = fuzzy_match(skill, table)
+        if res.status == "not found" and "embedding" in get_config()["grounding"]["methods"]:
+            res = embedding_match(skill, table)
         if res.status == "not found":
             res = MatchResult(status="not found", simplified_key=key, method="unresolved")
 

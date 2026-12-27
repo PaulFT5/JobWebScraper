@@ -316,3 +316,149 @@ CV cache in memory or on disk; workflow step or separate workflow; scores in the
 - `db-tester` (DB copy): every available job with skills gets `grounded_skills`; a second run changes nothing; a changed fingerprint regrounds; `[]` and failure-marker rows are skipped.
 - `grounding-evaluator`: shares per method + timings.
 - Time the CV upload end to end (target ≈ parse + 1 s).
+
+---
+
+# Guide — Embeddings, step C (2026-12-26)
+
+Work on branch `BE-matching`. Backend code is written by the user; this section explains each step. Items marked *proposal* are not decided yet.
+
+## Short version
+1. `config.py`: make the model and cache folders absolute.
+2. `embeddings.py` (new): text → vectors, plus the ESCO vectors saved in `data/cache/`.
+3. `grounding.py`: exact → fuzzy → **embedding** → unresolved.
+4. Hand-check the matches and settle the floor.
+5. `similarity.py`: cosine for pairs that are not the same skill.
+6. Switch it on in `config.json`, update `extract.yml`, reground every job, compare the stats.
+
+Do them in this order. Each step has a check; do not go on until it passes.
+
+## Background
+- An **embedding** is a list of 384 numbers that represents the meaning of a text. Similar meanings give vectors that point in similar directions.
+- **Cosine similarity** measures that direction. If vectors are normalized (length 1), cosine is just the dot product `a @ b`.
+- Exact and fuzzy compare *letters*; embeddings compare *meaning* ("spreadsheet software" ↔ "use spreadsheets software").
+
+## Measured on 2026-12-26 (available jobs, bge-small)
+- 7,438 distinct job skills are not matched by exact or fuzzy. These are what step C works on.
+- **Unrelated skills do not score near 0.** Cosine of 200,000 random pairs of job skills: median **0.54**, 95% are below 0.64, 99.9% are below 0.79. Example: docker ↔ payroll = 0.585.
+- Related pairs: rest api ↔ rest apis = 0.949, docker ↔ kubernetes = 0.699.
+- **Consequence:** the planned noise threshold of 0.35 filters almost nothing (0.005% of random pairs are below it). With raw cosine in the matrix, a requirement compared with 40 *random* skills already gets a best value of about 0.66, so an unrelated CV would score about 66%. See step 5.
+- Only 16 distinct skills (41 occurrences) are *ambiguous*, so that part can wait.
+- **The 0.80 floor accepts many wrong matches.** Best ESCO match for each of the 7,438 unmatched skills (14,045 occurrences):
+
+  | Floor | Skills accepted (distinct) | Occurrences accepted | Impression from ~20 random samples per band (Claude, not hand-labelled) |
+  |---|---|---|---|
+  | 0.80 | 65.5% | 68.1% | 0.80–0.85: mostly wrong or only loosely related |
+  | 0.85 | 37.0% | 43.3% | 0.85–0.90: mixed |
+  | 0.90 | 13.8% | 20.5% | 0.90–0.95: mostly right |
+  | 0.95 | 2.2% | 5.2% | above 0.95: almost all right |
+
+- Wrong matches above 0.80: docker → *dock operations* (0.898), erp → *SAP R3* (0.887), c → *Objective-C* (0.863), outlook → "outlook time" (0.878, though its concept is acceptable), word → *identify new words* (0.808), ppap → *LDAP* (0.801), iso 27000 → "iso 14000" (0.817).
+- Right matches: microsoft word → *use word processing software* (0.954), inventory management → *manage inventory* (0.956), autocad → *CAD software* (0.961), payroll processing → *manage payroll* (0.877), seo → *search engine optimisation* (0.841).
+- Right and wrong overlap between 0.84 and 0.90, so no single floor separates them. *Proposal:* floor **0.90**, plus the planned overrides / acronym list for the most frequent skills below it (excel, powerpoint, seo, docker, erp).
+- Digit rule: 72 of the 4,875 skills accepted at 0.80 have different numbers from their match.
+- Speed on this PC (4 threads): encoding all 99,873 ESCO keys took **10 minutes** (once), encoding the 7,438 skills 28 s, one search 8 ms.
+
+## Step 1 — absolute folders (`matching/config.py`)
+- **Why:** `model_folder` and `cache_folder` are relative, so starting Python from another folder downloads a second copy of the model.
+- **Do:** in `get_config()`, next to the existing `data_folder` line and **after** the fingerprints are made, do the same for both folders:
+  ```python
+  config["model"]["model_folder"] = PROJECT_ROOT / config["model"]["model_folder"]
+  ```
+- Also add a `"model"` group to `REQUIRED_KEYS` (`name`, `revision`, `model_folder`, `cache_folder`).
+- **Check:** `get_config()["grounding_fingerprint"]` is still `EF0-ec052223`, and both folders print as full paths.
+
+## Step 2 — `matching/embeddings.py` (new file)
+Three small functions.
+
+**2a. `get_model()`** → the loaded model, cached with `@lru_cache(maxsize=1)` because loading takes seconds.
+```python
+SentenceTransformer(name, revision=revision, cache_folder=str(model_folder), device="cpu")
+```
+- Import `SentenceTransformer` **inside** the function. The import is slow, and this way exact + fuzzy still work where torch is not installed (GitHub Actions today).
+- The first call downloads the model into `data/models/`.
+
+**2b. `encode(texts)`** — input: list of strings; output: numpy array of shape `(len(texts), 384)`.
+```python
+get_model().encode(texts, batch_size=128, normalize_embeddings=True)
+```
+- `normalize_embeddings=True` is what makes the dot product equal the cosine.
+- Always encode the **simplified key** (`qualifier_remover(skill)`), on both sides. The ESCO index holds simplified keys.
+- Do not add bge's "Represent this sentence…" prefix: it is meant for short query → long passage, and here both sides are short.
+
+**2c. `esco_vectors()`** → `(keys, matrix)`: the ~100,000 index keys and their vectors, cached with `lru_cache`.
+- **Input:** `list(index_lookup_table())`.
+- **Save:** `np.save` for the matrix (about 150 MB) and a JSON file for the keys, in `data/cache/` (create the folder if missing).
+- **Row `i` of the matrix must belong to `keys[i]`.** Save both together, and when loading, compare the saved keys with the current index. If they differ, rebuild.
+- Put the ESCO version and the first characters of the model revision in the file name, so another model never reuses old vectors.
+- The first build takes about 10 minutes; later loads are quick. Test the function with the first 1,000 keys before building all of them.
+
+**Check**
+- `encode(["python"]).shape` is `(1, 384)`, and the vector's dot product with itself is about 1.0.
+- `encode(["rest api"]) @ encode(["rest apis"]).T` is about 0.95.
+- The second start loads the saved files instead of encoding again.
+
+## Step 3 — `embedding_match(skill)` in `matching/grounding.py`
+- **Input:** a skill string. **Output:** a `MatchResult`, like `fuzzy_match`.
+- **Flow:** key → vector → compare with all ESCO vectors → best row → floor → concept.
+  ```python
+  scores = matrix @ encode([key])[0]   # one cosine per ESCO key
+  best = int(scores.argmax())
+  ```
+- Best cosine below `embedding_floor` → `status="not found"`.
+- Otherwise look up `table[keys[best]]["uris"]`: one URI → `match`; several → `ambiguous` with sorted candidates, exactly as in `fuzzy_match`.
+- Set `method="embedding"`. Store `score` as `round(float(cosine) * 100, 1)`: exact and fuzzy use 0–100, and a numpy number would break `json.dumps` in the batch.
+- *Proposal:* reuse the digit rule from `fuzzy_match`, so "iso 9001" can never match "iso 14001".
+
+**In `ground()`**: after fuzzy returns "not found", try the embedding step only if `"embedding"` is in `config["grounding"]["methods"]`. Leave exact and fuzzy as they are. If exact returns *ambiguous*, keep it ambiguous for now.
+- *Later, for ambiguous keys:* compare with each candidate's **preferred label**, not with the index keys. The key is identical to a label of every candidate, so all of them would score 1.0.
+
+**Check**
+- "python" is still `exact`; "spreadsheet software" resolves to a spreadsheet concept.
+- An invented word such as "qwxzv" stays unresolved. If it does not, note its score for step 4.
+- With `methods` = exact, fuzzy the results are the same as before.
+
+## Step 4 — check the floor by hand
+- Ground the 100 most frequent unresolved skills and print: skill, best ESCO key, cosine.
+- Mark each right or wrong, and see at which cosine the wrong ones start. Precision matters more than coverage: a wrong concept can give a wrong 1.0 in the matrix, while an unresolved skill can still match by key or cosine.
+- Save the table: it is evidence for the thesis (threshold chosen on data).
+- Start from the measurements above: compare the floors 0.80, 0.85 and 0.90. The floor is part of the fingerprint, so settle it before step 6.
+- Acronyms (ERP, SEO, FMEA) are the known weak spot; they are handled later by the acronym list.
+
+## Step 5 — cosine cells in `matching/similarity.py`
+- **Rule:** same concept or same key → 1.0 (unchanged). Otherwise → cosine of the two keys, or 0 if it is below the noise threshold.
+- *Proposal:* noise threshold **0.75–0.80** instead of 0.35 (see the measurements), in `config.json` under a new `similarity` group, tuned later on the evaluation set. Trade-off: at 0.80, docker ↔ kubernetes (0.70) counts as 0.
+- **Where the vectors come from:** build one dictionary `key → vector` for all job keys once, encoded in batches. Then for each job:
+  ```python
+  cosines = job_vectors @ cv_vectors.T   # rows = requirements, columns = CV skills
+  ```
+- Do **not** call `encode` inside `cell()`: that runs the model once per pair, and there are hundreds of thousands of pairs per CV.
+- `matcher_service.py` needs those job vectors at startup or at the first upload. Save them in `data/cache/` like the ESCO vectors, and encode only keys that are new.
+- `chamfer.py` needs no change. `report.py` still works because values below the threshold are 0, so they are listed as missing.
+
+**Check**
+- Identical skill lists → 100. A CV from an unrelated field → close to 0, **not** 60.
+- Time one upload: without the LLM call, scoring all jobs should stay around a second.
+
+## Step 6 — switch on and reground
+1. **Test on a copy of the database first** and save the output: shares per method, before and after. Baseline (2026-11-23): 18.2% match, 0.2% ambiguous, 81.6% not found.
+2. `config.json`: `"methods": ["exact", "fuzzy", "embedding"]`. The fingerprint becomes `EFM-…`, so every job is regrounded by the next batch run.
+3. **`extract.yml` must change in the same merge.** It installs only `rapidfuzz`; without torch the grounding step fails every day, and because of `continue-on-error` the run still looks green while new jobs get no scores. Install `requirements-matching.txt`, and use `actions/cache` for `data/models` and `data/cache` so they are not rebuilt daily.
+4. Merge, then start the extraction workflow by hand. Let **Actions** write the regrounded database, not your PC: the file is binary, so two versions cannot be merged.
+
+*Open since 2026-11-16, needs a decision before step 6:* embeddings in Actions (recommended above) or only locally.
+
+## Common problems
+- **Everything scores 0.5–0.7:** normal for this model; only the ranking and a high threshold mean something.
+- **`Object of type float32 is not JSON serializable`:** convert with `float()`.
+- **Matches make no sense:** `keys` and matrix rows are out of step; delete the vector files in `data/cache/` and rebuild.
+- **Results do not change after an edit:** `_ground_cache` and `lru_cache` live until Python restarts.
+- **The model downloads again:** `cache_folder` was not passed, or step 1 is missing.
+
+## Progress
+- [ ] Step 1 — absolute folders
+- [ ] Step 2 — `embeddings.py`
+- [ ] Step 3 — embedding step in `ground()`
+- [ ] Step 4 — floor checked by hand
+- [ ] Step 5 — cosine cells
+- [ ] Step 6 — jobs regrounded, before/after stats saved

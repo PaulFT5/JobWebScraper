@@ -15,6 +15,7 @@ REQUIRED_KEYS = {
     "esco": ("version", "language", "data_folder"),
     "grounding": ("methods", "fuzzy_threshold", "gap_acceptance_min", "fuzzy_min_length", "embedding_floor"),
     "seniority": ("job_level_map", "cv_tier_map", "multipliers_by_tiers_below", "unknown_cv_tier_or_no_job_level"),
+    "model": ("name", "revision", "model_folder", "cache_folder"),
 }
 
 # Grounding method -> letter in the fingerprint prefix ("0" when the method is off).
@@ -33,6 +34,8 @@ def get_config():
     config["fingerprint"] = make_fingerprint(config)
     config["grounding_fingerprint"] = make_grounding_fingerprint(config)
     config["esco"]["data_folder"] = PROJECT_ROOT / config["esco"]["data_folder"]
+    config["model"]["model_folder"] = PROJECT_ROOT / config["model"]["model_folder"]
+    config["model"]["cache_folder"] = PROJECT_ROOT / config["model"]["cache_folder"]
     return freeze(config)
 
 
