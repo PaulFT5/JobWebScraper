@@ -252,6 +252,7 @@ Newest at the bottom. *Replaces* names what stopped being valid; the old descrip
 | 2026-11-23 | Matching / API (step 2) | Written by Claude via shell at the user's request ("Claude writes BE + FE"). `cv_parser/parser.py`: new `parse_cv_pdf(bytes)` (pdfplumber on `io.BytesIO`, no files written; empty text → `ValueError`); the old path-based `parse_cv()` is unchanged. `jobGroundingRepository.get_grounded_available_jobs()`: one bulk read of available grounded jobs. `services/matcher_service.py`: `match_cv(bytes)` parses (one retry on an empty or invalid LLM reply), grounds the CV, keeps it **in memory** under a random session id (max 50 sessions, oldest dropped), scores every available grounded job; `match_detail()` returns one job's report. `api/routers/matchRoute.py`: `POST /api/match` (raw PDF body, ≤ 10 MB, must start with `%PDF`; 400 / 413 / 422 / 429 / 502 on errors) → `{session_id, skills, scores}`; `GET /api/match/{session_id}/{source}/{slug}` → report or 404. `api/main.py`: ESCO index built at startup (lifespan). No new dependency (raw body instead of multipart). Test with `Test.pdf`: 200 in 5.1 s, 45 skills, 2,242 jobs scored (every card), detail 200, unknown session 404. Choices made in the implementation, to be confirmed by the user: §8 open questions (1) session CV **in memory** and (3) **all scores in the upload response**. | — | Slice: endpoints + matcher service |
 | 2026-11-26 | Matching / CV parser (seniority) | CV tier `junior` (2–3 y) merged into `mid`, now 2–5 y. CV tiers entry 0–2 y / mid 2–5 y / senior 5+ y follow the bestjobs ranges; `cv_tier_map` = entry 0, mid 2, senior 3 (1 unused, multipliers unchanged); `job_level_map` unchanged; Executive stays = Senior. Changed by Claude at the user's request (edit guard turned off by the user): CV prompt tiers + JSON shape, validator alias `junior` → `mid`, config map + notes. No re-extraction or regrounding needed: job levels come from the scraper, and the grounding fingerprint (`EF0-ec052223`) doesn't include seniority | CV tiers entry 0–2 / junior 2–3 / mid 3–5 / senior 5+ (2026-10-26) | A 2–3-year skill (junior, tier 1) lay inside bestjobs Middle (2–5 y, tier 2) but would have scored 0.85 there. Entry → 1 was considered and rejected: CV entry (0–2 y) equals bestjobs Entry, so it would have been wrongly discounted |
 | 2026-12-27 | Matching | Embedding step (step C) implemented by the user: `matching/embeddings.py` (bge-small loaded lazily from `data/models/`; vectors of the 99,873 ESCO keys built once, ~10 min, and cached in `data/cache/` with the ESCO version and model revision in the file name; rebuilt when the keys change) and `embedding_match` in `grounding.py` (closest ESCO key by cosine, floor, equal numbers, `match` or `ambiguous`, score 0–100). Order: exact → fuzzy → embedding → unresolved; switched off in `config.json`, so the fingerprint is still `EF0-ec052223`. Model and cache folders resolved from the project root. Embedding floor 0.90. Measured on the available jobs (17,337 skills, scrape of 2026-12-26): at 0.80 many wrong matches (docker → *dock operations* 0.898, word → *identify new words* 0.808); at 0.90 the match share would rise from 18.8% (exact + fuzzy) to 35.0%. Known remaining error at 0.90: "microsoft office" → *use spreadsheets software* (0.932, 222 occurrences), to be fixed by an override | Floor 0.80 (2026-10-26); folders relative to the working directory (§8, 2026-10-29) | Bge-small gives high similarity even to unrelated terms, so 0.80 accepted too many wrong concepts |
+| 2026-12-27 | Docs / Evaluation | New §11 *Parameters and their measured effect*: grounding methods, fuzzy threshold and gap, minimum length, number rule, embedding floor and noise threshold, with the output for several values of each | — | Material for the evaluation chapter of the thesis |
 
 ## 10. Superseded versions
 Old descriptions of sections or components, kept verbatim under the date they stopped being valid.
@@ -316,3 +317,123 @@ Problem that led to the change: the reset was committed before scraping, so a cr
    - rate limit → stop the run
 Problem that led to the change: rows with a wrong-shape reply were retried every day forever, spending the 90-call budget (ASSIST_LOG A4).
 
+## 11. Parameters and their measured effect
+*Since: 2026-12-27 · for the evaluation chapter of the thesis*
+
+Which settings control the matching, what each value did to the output, and why the current value was chosen. One parameter is changed at a time; all others keep their current value.
+
+### 11.1 How the numbers were obtained
+- **Data:** database after the scrape of 2026-12-26: 1,975 available jobs with grounded skills, 17,337 skill occurrences. ESCO 1.2.1 (99,873 keys), model bge-small-en-v1.5 at the pinned revision.
+- **Match share** = skill occurrences linked to exactly one ESCO concept ÷ all occurrences. It measures **coverage, not correctness**: a loose setting raises it by accepting wrong matches.
+- **Correctness** is judged from examples only. There is no hand-labelled set yet, so no precision figures are given.
+- **Score tests (11.6)** use 40 *synthetic* CVs: the pooled skills of 4 random jobs from one domain (5 per domain, about 32 skills each); the 4 source jobs are left out. They are not real CVs.
+- Embeddings and cosine cells were **simulated**: on this date the embedding step is switched off in `config.json`, and cosine cells are not implemented.
+- The measurement scripts were temporary and are not in the repository. They must be rebuilt (e.g. under `tests/`) if the thesis needs a repeatable experiment.
+
+### 11.2 Overview
+| Parameter | Current value | Earlier value | Effect of changing it |
+|---|---|---|---|
+| `grounding.methods` | exact, fuzzy | — | Adding embeddings: match share 18.8% → 35.0% |
+| `fuzzy_threshold` | 90 | — | 85 gives +3.6 points but many wrong matches; 95 loses right ones |
+| `gap_acceptance_min` | 5 | — | Small: 19.1% at 0, 18.3% at 10 |
+| `fuzzy_min_length` | 4 | — | None between 2 and 5 on this data |
+| Equal-numbers rule | on | — | Fuzzy: blocks 7 occurrences; embedding at 0.90: blocks 10 |
+| `embedding_floor` | 0.90 (since 2026-12-27) | 0.80 (since 2026-10-26) | Largest effect: 72.4% at 0.80, 35.0% at 0.90 |
+| Noise threshold (cosine cells) | not implemented | 0.35 planned | Largest effect on the score: unrelated jobs get 67% at 0.35 and 9% at 0.80 |
+
+### 11.3 Grounding methods
+| Methods | Match share | Added by the last method |
+|---|---|---|
+| Exact | 17.0% | 2,946 occurrences |
+| Exact + fuzzy (in use) | 18.8% | 305 |
+| Exact + fuzzy + embedding, floor 0.90 | 35.0% | 2,817 |
+
+Fuzzy matching adds little, because the LLM already returns well-spelled names; it mainly repairs spelling variants ("cost optimization" → "cost optimisation"). Most missed skills are worded differently from ESCO, which only the embedding step can bridge. The rest have no ESCO concept (e.g. Kubernetes) or their closest concept is below the floor.
+
+*Earlier baseline (2026-11-23, all 4,899 grounded rows, not only available ones):* 18.2% match, 0.2% ambiguous, 81.6% not found.
+
+### 11.4 Fuzzy step
+| Threshold | Fuzzy matches | Total match share | What changes compared with 90 |
+|---|---|---|---|
+| 80 | 1,975 | 28.4% | Wrong: "payroll processing" → *alloy processing*; "html" → *phtml*. Right: "ms office" → *use ms office* |
+| 85 | 929 | 22.4% | Wrong: "lean" → *clean*; "ai tools" → *kali tools*; "social media" → *social mediation* |
+| **90** | 305 | 18.8% | Chosen |
+| 95 | 68 | 17.4% | Loses "databases" → *database*, "coreldraw" → *corel draw* |
+
+At 90 some errors remain: "video production" → *vine production* (90.3), "insurance" → *reinsurance* (90.0).
+
+| Gap to the next concept | Fuzzy matches | Occurrences blocked | Example |
+|---|---|---|---|
+| 0 | 358 | 0 | Accepts "ai technologies" → *audio technologies* |
+| 2 | 341 | 17 | Accepts "site management" → *waste management* |
+| **5** | 305 | 60 | Chosen: blocks both |
+| 10 | 227 | 138 | Also blocks the wrong "insurance" → *reinsurance*, but loses "it infrastructure" → *ict infrastructure* |
+
+- **Minimum length:** 2, 3, 4 and 5 give identical results. The rule is a safeguard for short names (C, R, Go), not something this data needs.
+- **Equal numbers:** without it, 7 more occurrences match; 6 are "google analytics 4" → *google analytics*, which is acceptable, and 1 is "2d technical drawing". Its value is preventing errors such as ISO 9001 ↔ ISO 14001, at the cost of a few right matches.
+
+### 11.5 Embedding floor
+| Floor | New matches | Total match share | Quality (impression from about 20 samples per band, not labelled) |
+|---|---|---|---|
+| 0.75 | 11,750 | 86.5% | Not sampled |
+| 0.80 | 9,304 | 72.4% | 0.80–0.85: mostly wrong or loosely related |
+| 0.85 | 5,941 | 53.0% | 0.85–0.90: mixed |
+| **0.90** | 2,817 | 35.0% | 0.90–0.95: mostly right |
+| 0.95 | 728 | 23.0% | Almost all right |
+
+| Skill | Closest concept | Cosine | Right? | At 0.80 | At 0.90 |
+|---|---|---|---|---|---|
+| inventory management | manage inventory | 0.956 | yes | accepted | accepted |
+| microsoft office | use spreadsheets software | 0.932 | **no** | accepted | accepted |
+| docker | dock operations | 0.898 | **no** | accepted | rejected |
+| excel | use spreadsheets software | 0.882 | yes | accepted | rejected |
+| seo | search engine optimisation | 0.841 | yes | accepted | rejected |
+| word | identify new words | 0.808 | **no** | accepted | rejected |
+
+**Why it was raised (0.80 → 0.90):** right and wrong matches overlap, so every floor is a compromise. A wrong concept can create a false 1.0 between two unrelated skills, while a rejected skill can still match by name. "microsoft office" (222 occurrences) shows that a floor alone is not enough; a short manual override list is planned.
+
+### 11.6 Noise threshold and the final score
+**Cosine between unrelated skills is not close to 0 with this model.** For 200,000 random pairs of unmatched job skills the median is 0.54, and 95% are below 0.64. Examples: docker ↔ payroll 0.585, docker ↔ kubernetes 0.699, rest api ↔ rest apis 0.949.
+
+The threshold decides which cosine values count in the matrix; smaller ones become 0. Average Chamfer score of the synthetic CVs, embedding floor 0.90:
+
+| Noise threshold | Jobs in the same domain | Jobs in other domains | Ranking quality |
+|---|---|---|---|
+| No cosine cells | 12.4 | 4.3 | 0.642 |
+| 0.35 (planned) | 73.6 | 67.4 | 0.767 |
+| 0.60 | 69.3 | 57.6 | 0.742 |
+| **0.70** | 41.1 | 20.0 | 0.753 |
+| 0.75 | 29.2 | 11.9 | 0.729 |
+| 0.80 | 22.4 | 8.6 | 0.702 |
+| 0.85 | 17.9 | 6.8 | 0.677 |
+
+*Ranking quality* (AUC) = the chance that a random job from the CV's own domain scores higher than a random job from another domain: 0.5 is guessing, 1.0 is perfect. Domain is only a rough stand-in for "suitable job".
+
+- **0.35 has no effect:** the results equal a threshold of 0. An unrelated job scores 67%, which is meaningless to a user, although the ranking is good.
+- **Cosine cells help the ranking at every threshold tested** (at least 0.677, against 0.642 without them).
+- **0.70 looks like the best compromise:** nearly the best ranking, with the largest gap between related and unrelated jobs (21 points). *Not decided yet; to be confirmed on the evaluation set.*
+
+**The embedding floor seen through the same test** (no cosine cells):
+
+| Floor | Same domain | Other domains | Ranking quality |
+|---|---|---|---|
+| No embeddings | 10.7 | 3.5 | 0.628 |
+| 0.80 | 17.7 | 6.3 | 0.680 |
+| 0.85 | 16.2 | 5.9 | 0.668 |
+| **0.90** | 12.4 | 4.3 | 0.642 |
+| 0.95 | 11.0 | 3.6 | 0.632 |
+
+This points the other way from 11.5: at domain level a lower floor ranks slightly **better**, because even loosely related concepts keep jobs of one field together. The 0.90 choice therefore favours correct explanations (which skill matched which) over ranking. The cosine cells recover the lost ranking quality. The labelled evaluation set has to settle this.
+
+### 11.7 Other settings with a known effect
+| Setting | Change | Effect | Date |
+|---|---|---|---|
+| Description selector (scraper) | Exact class string → `.job-description` | New jobs with a description: 0 of 305 → 199 of 200; 1,897 older jobs repaired | 2026-12-26 |
+| Hyphen normalization | Unicode hyphens mapped to "-" | About 70 job skills with non-breaking hyphens could match again | 2026-11-11 |
+| Extraction prompt | English-only, one skill per item | 401 already extracted rows corrected to the same rules | 2026-11-11 |
+
+### 11.8 Not measured yet
+- **Seniority multipliers** (1.00 / 0.85 / 0.65 / 0.45) and the CV tier limits: in the config, but not used in the score yet.
+- **Metric:** only Chamfer exists; Tversky (α, β), Soft Cosine and Hungarian are still to come.
+- **Precision** of any setting: needs the hand-labelled matches and the 20 labelled CV–job pairs.
+- **Real CVs:** the scores in 11.6 come from synthetic ones.

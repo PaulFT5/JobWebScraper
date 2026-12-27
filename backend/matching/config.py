@@ -14,6 +14,7 @@ ESCO_FILES = ("skills_en.csv", "skill_Pillars.csv", "skill_Hierarchy.csv")
 REQUIRED_KEYS = {
     "esco": ("version", "language", "data_folder"),
     "grounding": ("methods", "fuzzy_threshold", "gap_acceptance_min", "fuzzy_min_length", "embedding_floor"),
+    "similarity": ("noise_threshold",),
     "seniority": ("job_level_map", "cv_tier_map", "multipliers_by_tiers_below", "unknown_cv_tier_or_no_job_level"),
     "model": ("name", "revision", "model_folder", "cache_folder"),
 }
@@ -55,6 +56,7 @@ def validate(config):
     validate_required_keys(config)
     validate_esco(config["esco"])
     validate_grounding(config["grounding"])
+    validate_similarity(config["similarity"])
     validate_seniority(config["seniority"])
 
 
@@ -84,6 +86,12 @@ def validate_grounding(grounding):
     unknown = [name for name in methods if name not in known]
     if unknown:
         raise ValueError(f"config.json: grounding.methods has unknown names: {', '.join(unknown)}")
+
+
+def validate_similarity(similarity):
+    noise = similarity["noise_threshold"]
+    if not isinstance(noise, (int, float)) or not 0 <= noise <= 1:
+        raise ValueError("config.json: similarity.noise_threshold must be between 0 and 1")
 
 
 def validate_seniority(seniority):

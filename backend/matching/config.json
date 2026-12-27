@@ -17,10 +17,16 @@
   },
   "grounding": {
     "fuzzy_threshold": 90,
-    "methods": ["exact", "fuzzy"],
+    "methods": ["exact", "fuzzy", "embedding"],
     "gap_acceptance_min": 5,
     "fuzzy_min_length": 4,
     "embedding_floor": 0.90
+  },
+  "similarity": {
+    "noise_threshold": 0.70,
+    "metadata": {
+      "noise_threshold_note": "A cosine below this counts as 0 (unrelated skills already reach about 0.54)"
+    }
   },
   "seniority": {
     "job_level_map": {

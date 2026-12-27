@@ -427,7 +427,7 @@ get_model().encode(texts, batch_size=128, normalize_embeddings=True)
 
 ## Step 5 — cosine cells in `matching/similarity.py`
 - **Rule:** same concept or same key → 1.0 (unchanged). Otherwise → cosine of the two keys, or 0 if it is below the noise threshold.
-- *Proposal:* noise threshold **0.75–0.80** instead of 0.35 (see the measurements), in `config.json` under a new `similarity` group, tuned later on the evaluation set. Trade-off: at 0.80, docker ↔ kubernetes (0.70) counts as 0.
+- *Proposal:* noise threshold **0.75–0.80** instead of 0.35 (see the measurements), in `config.json` under a new `similarity` group, tuned later on the evaluation set. *(2026-12-27: a test with synthetic CVs points to **0.70** instead, see `BE_IMPLEMENTATION.md` §11.6; not decided.)* Trade-off: at 0.80, docker ↔ kubernetes (0.70) counts as 0.
 - **Where the vectors come from:** build one dictionary `key → vector` for all job keys once, encoded in batches. Then for each job:
   ```python
   cosines = job_vectors @ cv_vectors.T   # rows = requirements, columns = CV skills

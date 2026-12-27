@@ -30,7 +30,19 @@ jobs:
         run: python -m backend.services.skill_extraction_service
 
       - name: Install grounding dependencies
-        run: pip install rapidfuzz==3.14.6
+        continue-on-error: true   # must not block committing the extracted skills
+        run: pip install -r requirements-matching.txt
+
+      # The model and the ESCO vectors (about 10 min to build) are kept between runs
+      - name: Restore model and ESCO vectors
+        continue-on-error: true
+        uses: actions/cache@v4
+        with:
+          path: |
+            data/models
+            data/cache
+          key: embeddings-${{ hashFiles('backend/matching/config.json', 'backend/matching/normalization.py', 'backend/matching/esco/*.py', 'data/esco/*.csv') }}
+          restore-keys: embeddings-   # an older cache still works: vectors are rebuilt only if the ESCO keys or the model changed
 
       - name: Run grounding
         continue-on-error: true   # a failed grounding must not block committing the extracted skills

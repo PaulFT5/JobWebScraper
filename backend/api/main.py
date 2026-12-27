@@ -3,7 +3,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from backend.api.routers import filterRoute, jobsCardRoute, matchRoute
-from backend.matching.grounding import get_table
+from backend.services.matcher_service import warm_up
 from backend.utils.data_setup import data_folder_setup
 
 data_folder_setup()
@@ -11,7 +11,7 @@ data_folder_setup()
 
 @asynccontextmanager
 async def lifespan(app):
-    get_table()  # build the ESCO index once at startup, so the first CV upload is not slow
+    warm_up()  # ESCO index, model and vectors are loaded once at startup, so the first CV upload is not slow
     yield
 
 
