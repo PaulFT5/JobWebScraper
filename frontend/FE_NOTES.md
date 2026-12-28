@@ -5,9 +5,9 @@ Conventions: every entry is dated (YYYY-MM-DD). Nothing is overwritten. Replaced
 
 ## 1. Overview (as of 2026-10-27)
 - **Stack:** SvelteKit 2, Svelte 5 (runes), TypeScript, Tailwind CSS 4 (+ forms plugin), lucide icons, Vite.
-- **Routes:** `/` shows the job list with filters, and `/analyzer` is a placeholder.
+- **Routes:** `/` shows the job list with filters, and `/analyzer` is a placeholder. *(Since 2026-10-30: `/analyzer` has the Jobs / Matching / Extraction tabs, partly real data, partly previews.)*
 - **Layout:** dark sidebar (brand, CV upload, Apply/Reset, filter groups, nav) next to the main content area.
-- **API:** `GET /api/filters` (loaded in the root layout) and `GET /api/jobs` (re-fetched when filters are applied). The base URL is hardcoded to `http://127.0.0.1:8000/api`.
+- **API:** `GET /api/filters` (loaded in the root layout) and `GET /api/jobs` (re-fetched when filters are applied). *(Since 2026-11-23: `POST /api/match` for the CV upload and `GET /api/match/{session}/{source}/{slug}` for one job's detail. The coverage card calls `GET /api/analyzer/coverage`, which the backend does not have yet, noted 2026-12-28.)* The base URL is hardcoded to `http://127.0.0.1:8000/api`.
 - **Run:** `python dev.py` (vite on :5173).
 
 ## 2. Decisions

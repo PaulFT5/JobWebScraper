@@ -291,21 +291,21 @@ See `docs/MATCHING_ROADMAP.md` → *Analyzer page* → coverage endpoint.
 ## Context
 The user wants every job card to show its score right after the CV upload, instead of clicking a job to see it. A read-only study on 2026-11-16 measured grounding all 9,219 distinct job keys at ~156 s cold (fuzzy ~17 ms per key), while scoring all 2,149 jobs takes milliseconds. Decision (G1–G7, `docs/MATCHING_ROADMAP.md` → *Pre-grounded jobs*): ground job skills ahead of time in GitHub Actions and store them in `Jobs`; at upload ground only the CV and compare. Backend written by the user; Claude does FE on request.
 
-## Step 1 — saved exact + fuzzy grounding (open)
+## Step 1 — saved exact + fuzzy grounding (open → done 2026-11-23)
 - `Jobs` columns `grounded_skills` (JSON parallel to `required_skills`: key, status, concept/candidates, method, score) and `grounding_fingerprint` (hash of the `grounding` config + ESCO version).
 - Repository: rows to ground (skills present, not `[]` / failure marker, column NULL or stale fingerprint); save; one bulk read for all available jobs.
 - Batch service (`skill_grounding_service.py`, `python -m` entry): `json.loads` → `ground()` per skill → write both columns.
 - `extract.yml`: after extraction, install `rapidfuzz==3.14.6` only, run the batch; the existing commit step commits the DB. Check the code on CI Python 3.11.
 - First full run; **save the stats** (share per method, unresolved rate) for the before/after comparison.
 
-## Step 2 — matching engine on the saved data (open)
+## Step 2 — matching engine on the saved data (open → done 2026-11-23)
 - CV side: parser takes the uploaded file (CV1), returns the dict, writes no CV files to `data/cv/`; CV grounding: keys found in the saved job results reuse them, the rest go through `ground()`; results stay in the session.
 - Engine first testable with a hand-written CV dict in the parser's shape.
 - Matrix (same concept or same key = 1.0, else 0) → Chamfer → `matcher_service.py` (scores for all jobs + detail for one job; takes a grounded CV object, G7).
 - Endpoints: CV upload (returns a session id + scores) and match detail; ESCO index built at app startup.
 - FE (Claude, on request): score on every card, sort by score, detail panel.
 
-## Step 3 — embeddings + reground (open)
+## Step 3 — embeddings + reground (open → in progress 2026-12-27, see the guide below)
 - `embeddings.py` + step C (floor 0.80; candidates-only search for ambiguous keys).
 - Fingerprint changes → the batch regrounds every row; compare the stats with step 1.
 
@@ -427,7 +427,7 @@ get_model().encode(texts, batch_size=128, normalize_embeddings=True)
 
 ## Step 5 — cosine cells in `matching/similarity.py`
 - **Rule:** same concept or same key → 1.0 (unchanged). Otherwise → cosine of the two keys, or 0 if it is below the noise threshold.
-- *Proposal:* noise threshold **0.75–0.80** instead of 0.35 (see the measurements), in `config.json` under a new `similarity` group, tuned later on the evaluation set. *(2026-12-27: a test with synthetic CVs points to **0.70** instead, see `BE_IMPLEMENTATION.md` §11.6; not decided.)* Trade-off: at 0.80, docker ↔ kubernetes (0.70) counts as 0.
+- *Proposal:* noise threshold **0.75–0.80** instead of 0.35 (see the measurements), in `config.json` under a new `similarity` group, tuned later on the evaluation set. *(2026-12-27: a test with synthetic CVs points to **0.70** instead, see `BE_IMPLEMENTATION.md` §11.6; not decided.)* *(Later on 2026-12-27: implemented with 0.70 in `config.json`; confirmation on the evaluation set open.)* Trade-off: at 0.80, docker ↔ kubernetes (0.70) counts as 0.
 - **Where the vectors come from:** build one dictionary `key → vector` for all job keys once, encoded in batches. Then for each job:
   ```python
   cosines = job_vectors @ cv_vectors.T   # rows = requirements, columns = CV skills
@@ -446,7 +446,7 @@ get_model().encode(texts, batch_size=128, normalize_embeddings=True)
 3. **`extract.yml` must change in the same merge.** It installs only `rapidfuzz`; without torch the grounding step fails every day, and because of `continue-on-error` the run still looks green while new jobs get no scores. Install `requirements-matching.txt`, and use `actions/cache` for `data/models` and `data/cache` so they are not rebuilt daily.
 4. Merge, then start the extraction workflow by hand. Let **Actions** write the regrounded database, not your PC: the file is binary, so two versions cannot be merged.
 
-*Open since 2026-11-16, needs a decision before step 6:* embeddings in Actions (recommended above) or only locally.
+*Open since 2026-11-16, needs a decision before step 6:* embeddings in Actions (recommended above) or only locally. → *2026-12-27: `extract.yml` is prepared for Actions; not run yet.*
 
 ## Common problems
 - **Everything scores 0.5–0.7:** normal for this model; only the ranking and a high threshold mean something.
@@ -460,5 +460,5 @@ get_model().encode(texts, batch_size=128, normalize_embeddings=True)
 - [x] Step 2 — `embeddings.py` — done 2026-12-27
 - [x] Step 3 — embedding step in `ground()` — done 2026-12-27
 - [ ] Step 4 — floor checked by hand — floor set to 0.90 on 2026-12-27; hand-labelled table still open
-- [ ] Step 5 — cosine cells
-- [ ] Step 6 — jobs regrounded, before/after stats saved
+- [x] Step 5 — cosine cells — done 2026-12-27 (noise threshold 0.70, `tests/test_similarity.py`)
+- [ ] Step 6 — jobs regrounded, before/after stats saved — in progress 2026-12-27: config switched on, `extract.yml` prepared; open: test on a DB copy, merge, first workflow run, stats

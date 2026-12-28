@@ -5,9 +5,10 @@
 - **Backend (Python, owned by the user):** `backend/`, `main.py`, `dev.py`, `requirements.txt`, `.github/workflows/`, `data/`.
   - `scraper/bestjobs/` — weekly scraper (listing JSON API + detail HTML pages), run by `scrape.yml`.
   - `services/skill_extraction_service.py` — daily Groq LLM skill extraction, run by `extract.yml`.
-  - `api/` — FastAPI app (`/api/filters`, `/api/jobs`), routers → services/repositories → SQLite (`data/jobs/JobsDatabase.sqlite`, table `Jobs`).
-  - `cv_parser/`, `services/matcher_service.py` — CV parsing / matching (WIP, not wired to the API).
-  - `matching/` (since 2026-10-26) — matching engine: config, normalization, `esco/` (loader, index), `grounding.py`, `match_result_object.py`; plan and status in `docs/MATCHING_ROADMAP.md`.
+  - `api/` — FastAPI app (`/api/filters`, `/api/jobs`; since 2026-11-23 also `/api/match`), routers → services/repositories → SQLite (`data/jobs/JobsDatabase.sqlite`, table `Jobs`).
+  - `cv_parser/`, `services/matcher_service.py` — CV parsing / matching (WIP, not wired to the API until 2026-11-23; since then used by `/api/match`: one CV scored against every available grounded job).
+  - `services/skill_grounding_service.py` (since 2026-11-23) — grounds job skills ahead of time into `Jobs.grounded_skills`, run by `extract.yml` after extraction.
+  - `matching/` (since 2026-10-26) — matching engine: config, normalization, `esco/` (loader, index), `grounding.py`, `match_result_object.py`; since 2026-11-23 `cv_grounding.py`, `similarity.py`, `metrics/chamfer.py`, `report.py`; since 2026-12-27 `embeddings.py`; plan and status in `docs/MATCHING_ROADMAP.md`.
   - Dependencies: `requirements.txt` + `requirements-matching.txt` (CPU torch, sentence-transformers, rapidfuzz), both installed into `.venv`. Model weights and `data/cache/` are per machine (see `BE_IMPLEMENTATION.md` §7).
 - **Frontend (SvelteKit + TS):** `frontend/` — the only area Claude may edit.
 - Run both: `.venv\Scripts\python.exe dev.py` (uvicorn :8000 + vite :5173).
