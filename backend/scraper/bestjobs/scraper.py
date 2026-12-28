@@ -85,7 +85,7 @@ def json_response(url, domain_name, domain_id, city, work_type_name, work_type_i
 
     return new_slugs, slug_list
 
-def backfill_descriptions(cursor, conn, limit=3000):
+def backfill_descriptions(cursor, conn, limit=50):
     cursor.execute(
         "SELECT slug FROM Jobs WHERE description IS NULL AND available = 1 "
         "ORDER BY scraped_date DESC LIMIT ?", (limit,))

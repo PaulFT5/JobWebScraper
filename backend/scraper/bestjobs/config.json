@@ -6,7 +6,7 @@
     "delay_between_requests_sec": 1
   },
   "filters": {
-    "cities": ["timisoara", "brasov", "bucuresti"],
+    "cities": ["bucuresti", "cluj-napoca", "iasi", "constanta", "timisoara", "brasov", "craiova", "galati", "oradea", "ploiesti"],
     "work_types": {
       "Full time": 1,
       "Part time": 2,
