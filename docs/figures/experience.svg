@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-10 0 940 100" width="940" height="100" font-family="'Schibsted Grotesk','Segoe UI',Arial,sans-serif">
+<title>Minimum experience asked for in entry-level IT ads</title>
+<desc>46 ads, drawn 2026-12-28 by docs/figures/experience.py</desc>
+<rect x="-10" width="940" height="100" fill="#fff"/>
+<rect x="0.0" y="16" width="440.5" height="30" rx="4" fill="#a9afb8"/>
+<text x="10.0" y="36" fill="#111" font-size="14" font-weight="600">74%</text>
+<rect x="0" y="62" width="12" height="12" rx="3" fill="#a9afb8"/>
+<text x="20" y="73" fill="#111" font-size="14">No minimum year stated</text>
+<rect x="442.5" y="16" width="77.7" height="30" rx="4" fill="#7fb4f0"/>
+<text x="452.5" y="36" fill="#111" font-size="14" font-weight="600">13%</text>
+<rect x="206" y="62" width="12" height="12" rx="3" fill="#7fb4f0"/>
+<text x="226" y="73" fill="#111" font-size="14">1 year</text>
+<rect x="522.3" y="16" width="77.7" height="30" rx="4" fill="#1f66bd"/>
+<text x="532.3" y="36" fill="#fff" font-size="14" font-weight="600">13%</text>
+<rect x="297" y="62" width="12" height="12" rx="3" fill="#1f66bd"/>
+<text x="317" y="73" fill="#111" font-size="14">2 years or more</text>
+<text x="640" y="69" fill="#111" font-size="64" font-weight="700" letter-spacing="-2">26%</text>
+<text x="786" y="42" fill="#111" font-size="16">ask for at least<tspan x="786" dy="21">one year</tspan></text>
+</svg>

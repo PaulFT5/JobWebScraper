@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Thesis figures: entry-level IT ads</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  /* Tokens follow drafts/main-page/jobs.html. Light only: these figures end up on a printed page. */
+  :root{color-scheme:light;--bg:#fff;--text:#111;--muted:#5f6368;--line:#e7e7e7;--rest:#a9afb8;--wash:#f3f4f6;--accent:#257de0;--accent-lo:#7fb4f0;--accent-hi:#1f66bd;--tail:#d9601a}
+  *{box-sizing:border-box}
+  html{font-family:"Schibsted Grotesk",system-ui,sans-serif;-webkit-font-smoothing:antialiased;background:var(--bg);color:var(--text)}
+  ::selection{background:var(--accent);color:#fff}
+  body{margin:0 auto;max-width:960px;padding:48px 24px 96px;line-height:1.5}
+  h1{font-size:28px;line-height:1.2;letter-spacing:-.02em;margin:0 0 8px;font-weight:700;text-wrap:balance}
+  .lead{margin:0;color:var(--muted);max-width:68ch}
+  figure{margin:80px 0 0}
+  h2{font-size:22px;line-height:1.25;letter-spacing:-.015em;margin:0 0 4px;font-weight:700;text-wrap:balance}
+  h3{font-size:15px;line-height:1.35;margin:0;font-weight:600}
+  .sub{margin:0 0 20px;color:var(--muted);font-size:15px;max-width:68ch}
+  figcaption{margin-top:20px;font-size:14px;color:var(--muted);max-width:75ch}
+  figcaption b{color:var(--text);font-weight:600}
+  .pair{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:48px}
+  .pair .sub{font-size:14px;margin-bottom:12px}
+  .wide{width:min(1240px,100vw - 64px);margin-left:calc(50% - min(1240px,100vw - 64px)/2)}
+  .pair.even{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .plot{position:relative}
+  svg{display:block;width:100%;overflow:visible;font-family:inherit}
+  svg text{fill:var(--text);font-size:13px}
+  svg .m{fill:var(--muted)}
+  svg .s{font-weight:600}
+  svg .n{font-variant-numeric:tabular-nums}
+  svg .halo{paint-order:stroke;stroke:var(--bg);stroke-width:5px;stroke-linejoin:round}
+  .hit{fill:transparent;outline:none}
+  .hit:focus-visible{stroke:var(--text);stroke-width:2}
+  .exp{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:32px;align-items:center}
+  .seg{display:flex;gap:2px;height:28px}
+  .seg div{border-radius:4px;display:flex;align-items:center;padding-left:10px;font-size:14px;font-weight:600;outline-offset:2px}
+  .seg div:focus-visible{outline:2px solid var(--text)}
+  .legend{display:flex;flex-wrap:wrap;gap:6px 24px;margin:12px 0 0;padding:0;list-style:none;font-size:14px}
+  .legend li{display:flex;align-items:center;gap:8px}
+  .legend i{width:12px;height:12px;border-radius:3px}
+  .key{display:grid;grid-template-columns:22px max-content 1fr;gap:8px 14px;margin:20px 0 0;padding:0;list-style:none;font-size:14px;line-height:1.4}
+  .key li{display:grid;grid-template-columns:subgrid;grid-column:1/-1;align-items:center}
+  .key b{font-weight:600} .key span{color:var(--muted)}
+  .key .ln{height:3px;border-radius:2px}
+  .key .dash{height:0;border-top:2px dashed var(--muted);border-radius:0}
+  .key .box{height:12px;border-radius:3px;background:rgb(17 17 17/.12)}
+  .big{display:flex;align-items:center;gap:14px}
+  .big strong{font-size:64px;line-height:1;letter-spacing:-.035em;font-weight:700}
+  .big span{font-size:15px;line-height:1.35;max-width:13ch}
+  details{margin-top:14px;font-size:14px}
+  summary{cursor:pointer;width:max-content;color:var(--muted);text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--rest)}
+  summary:hover{color:var(--text)}
+  summary:focus-visible{outline:2px solid var(--text);outline-offset:3px;border-radius:2px}
+  .tables{display:flex;flex-wrap:wrap;gap:24px 48px;align-items:flex-start}
+  table{border-collapse:collapse;margin-top:12px}
+  th,td{text-align:left;padding:5px 24px 5px 0;border-bottom:1px solid var(--line);font-weight:400}
+  th{font-weight:600}
+  td:last-child,th:last-child{text-align:right;padding-right:0}
+  #tip{position:fixed;z-index:9;pointer-events:none;background:var(--text);color:#fff;font-size:13px;line-height:1.4;padding:6px 10px;border-radius:6px;max-width:240px;opacity:0;transition:opacity .12s ease-out}
+  #tip.on{opacity:1}
+  @media (max-width:1040px){.pair.even{grid-template-columns:minmax(0,1fr);gap:48px}}
+  @media (max-width:760px){
+    .wide{width:auto;margin-left:0}
+    .key b{grid-column:2/-1} .key span{grid-column:2/-1} .key li{row-gap:0}
+    body{padding:32px 20px 64px} figure{margin-top:64px}
+    .pair{grid-template-columns:minmax(0,1fr);gap:40px}
+    .exp{grid-template-columns:minmax(0,1fr);gap:20px}
+  }
+  @media (prefers-reduced-motion:reduce){#tip{transition:none}}
+  @media print{
+    body{max-width:none;padding:0} details,#tip{display:none} figure{break-inside:avoid;margin-top:40px}
+    *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  }
+</style>
+</head>
+<body>
+
+<h1>What entry-level IT ads ask for</h1>
+<p class="lead">46 ads labelled “Entry” on bestjobs.eu, from Bucharest, Timișoara and Brașov. Database of 27 December 2026.</p>
+
+<figure id="fig1">
+  <h2>One in three entry-level ads lists 15 or more skills</h2>
+  <p class="sub">Number of ads, by how many skills each one lists</p>
+  <div class="plot" id="hist"></div>
+  <figcaption><b>Figure 1.</b> Skills listed per entry-level IT ad (n = 46). The average (13.4) is above the median (11) because a few ads have very long lists: four name 25 or more.</figcaption>
+  <details><summary>Show data</summary><div class="tables" id="t1"></div></details>
+</figure>
+
+<figure id="fig2">
+  <h2>There is no short list of skills to learn</h2>
+  <p class="sub">The 46 ads name 434 different skills, 616 mentions in total</p>
+  <div class="pair">
+    <div>
+      <h3>Even the top skill is in only 12 ads</h3>
+      <p class="sub">Ads naming each skill, out of 46</p>
+      <div class="plot" id="bars"></div>
+    </div>
+    <div>
+      <h3>The 20 most common cover 20% of mentions</h3>
+      <p class="sub">Share of all mentions covered, adding skills from most to least common</p>
+      <div class="plot" id="curve"></div>
+    </div>
+  </div>
+  <figcaption><b>Figure 2.</b> Bars: the 16 skills named in at least five ads. Curve: cumulative share of mentions (n = 46). The share of skills found in one ad depends on sample size: it is 82% here and 67% across all 977 IT ads. Different spellings of a skill are not fully merged.</figcaption>
+  <details><summary>Show data</summary><div class="tables" id="t2"></div></details>
+</figure>
+
+<figure id="fig2b" class="wide">
+  <h2>Coverage curve, two versions</h2>
+  <p class="sub">Same data, 46 entry-level IT ads. Current version on the left, new version on the right.</p>
+  <div class="pair even">
+    <div>
+      <h3>The 20 most common cover 20% of mentions</h3>
+      <p class="sub">Share of all mentions covered, adding skills from most to least common</p>
+      <div class="plot" id="curveA"></div>
+    </div>
+    <div>
+      <h3>The top 20 skills cover only 20% of what ads list</h3>
+      <p class="sub">Share of all mentions covered, adding skills from most to least common</p>
+      <div class="plot" id="curveB"></div>
+      <ul class="key">
+        <li><i class="ln" style="background:var(--accent)"></i><b>Repeated skills</b><span>78 skills, each named in 2 or more ads</span></li>
+        <li><i class="ln" style="background:var(--tail)"></i><b>Long tail</b><span>356 skills, each named in only 1 ad</span></li>
+        <li><i class="ln dash"></i><b>Ideal 80/20</b><span>If 20% of the skills covered 80% of all mentions</span></li>
+        <li><i class="box"></i><b>Fragmentation gap</b><span>How far the real ads are from 80/20</span></li>
+      </ul>
+    </div>
+  </div>
+  <figcaption>A mention is one skill listed in one ad (616 in total). The dashed line is a reference, not data: the Pareto curve on which the top 20% of skills would cover 80% of mentions. The long tail depends on sample size: 82% of skills appear in one ad here, 67% across all 977 IT ads.</figcaption>
+</figure>
+
+<figure id="fig3">
+  <h2>A quarter of entry-level ads want at least a year of experience</h2>
+  <p class="sub">Minimum work experience asked for, share of ads</p>
+  <div class="exp">
+    <div>
+      <div class="seg" id="seg" role="group" aria-label="Minimum experience asked for in 46 ads"></div>
+      <ul class="legend" id="leg"></ul>
+    </div>
+    <p class="big" style="margin:0"><strong>26%</strong><span>ask for at least one year</span></p>
+  </div>
+  <figcaption><b>Figure 3.</b> Minimum experience stated in entry-level IT ads (n = 46). “No minimum year stated” includes ads that ask for experience without a number, for less than a year, or only as an advantage.</figcaption>
+  <details><summary>Show data</summary><div class="tables" id="t3"></div></details>
+</figure>
+
+<div id="tip" role="status"></div>
+
+<script>
+// ---- Data: docs/AGENT_THESIS.md, snapshot 3027a59 (2026-12-27). Replace here when recalculating. ----
+const N = 46, MEDIAN = 11, MEAN = 13.4, Q1 = 8, Q3 = 17.25;
+const PER_AD = [2,4,4,5,6,6,8,8,8,8,8,8,9,9,9,9,9,10,10,10,10,10,11,11,11,12,12,12,13,13,14,15,15,16,17,18,19,20,21,23,23,24,27,30,30,39];
+const TOP = [['JavaScript',12],['Git',11],['Python',9],['Linux',8],['SQL',8],['Jira',6],['XML',6],['Agile',5],['AWS',5],['Debugging',5],['HTML',5],['Java',5],['JSON',5],['PHP',5],['Power BI',5],['React',5]];
+const LOWER = [[4,8],[3,15],[2,39],[1,356]];            // [ads, how many skills], below the 16 above
+const EXPERIENCE = [['No minimum year stated',34,'--rest','#111'],['1 year',6,'--accent-lo','#111'],['2 years or more',6,'--accent-hi','#fff']];
+
+const FREQ = [...TOP.map(t => t[1]), ...LOWER.flatMap(([a, k]) => Array(k).fill(a))];
+const TOTAL = FREQ.reduce((a, b) => a + b, 0);
+const CUM = FREQ.reduce((a, f) => (a.push(a.at(-1) + f), a), [0]).map(v => 100 * v / TOTAL);
+
+const NS = 'http://www.w3.org/2000/svg', $ = id => document.getElementById(id), tip = $('tip');
+function el(parent, tag, attrs = {}, text) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (text != null) e.textContent = text;
+  return parent.appendChild(e);
+}
+function showTip(text, x, y) {
+  tip.textContent = text; tip.classList.add('on');
+  const r = tip.getBoundingClientRect();
+  tip.style.left = Math.max(8, Math.min(innerWidth - r.width - 8, x - r.width / 2)) + 'px';
+  tip.style.top = (y - r.height - 12 < 8 ? y + 16 : y - r.height - 12) + 'px';
+}
+const hideTip = () => tip.classList.remove('on');
+function tipOn(node, text) {
+  node.setAttribute('tabindex', 0); node.setAttribute('role', 'img'); node.setAttribute('aria-label', text);
+  node.addEventListener('pointermove', e => showTip(text, e.clientX, e.clientY));
+  node.addEventListener('pointerleave', hideTip);
+  node.addEventListener('focus', () => { if (!node.matches(':focus-visible')) return; const r = node.getBoundingClientRect(); showTip(text, r.x + r.width / 2, r.y); });
+  node.addEventListener('blur', hideTip);
+}
+function stage(id, h, label) {
+  const box = $(id); box.replaceChildren();
+  const w = box.clientWidth;
+  return [el(box, 'svg', { viewBox: `0 0 ${w} ${h}`, height: h, role: 'group', 'aria-label': label }), w];
+}
+const column = (x, y, w, h, r = 4) => `M${x},${y + h}V${y + r}q0,${-r} ${r},${-r}H${x + w - r}q${r},0 ${r},${r}V${y + h}Z`;
+const barRight = (x, y, w, h, r = 4) => `M${x},${y}H${x + w - r}q${r},0 ${r},${r}V${y + h - r}q0,${r} ${-r},${r}H${x}Z`;
+const ads = n => n + (n === 1 ? ' ad' : ' ads');
+
+const BINS = Array.from({ length: 8 }, (_, i) => [i * 5, i * 5 + 4, PER_AD.filter(v => v >= i * 5 && v <= i * 5 + 4).length]);
+
+function histogram() {
+  const H = 384, top = 44, base = 268, [s, w] = stage('hist', H, 'Histogram of skills listed per ad');
+  const x = v => (v + .5) / 40 * w, y = n => base - n / 14 * (base - top - 16);
+  for (const [a, b, n] of BINS) {
+    const x0 = x(a - .5) + 1, bw = x(b + .5) - x(a - .5) - 2;
+    el(s, 'path', { d: column(x0, y(n), bw, base - y(n)), fill: a >= 15 ? 'var(--accent)' : 'var(--rest)' });
+    el(s, 'text', { x: x0 + bw / 2, y: base + 20, 'text-anchor': 'middle', class: 'm n' }, `${a}–${b}`);
+  }
+  el(s, 'line', { x1: 0, x2: w, y1: base + .5, y2: base + .5, stroke: 'var(--rest)' });
+  for (const [v, name, side] of [[MEDIAN, 'Median', -1], [MEAN, 'Average', 1]]) {
+    el(s, 'line', { x1: x(v), x2: x(v), y1: 6, y2: base, stroke: 'var(--text)', 'stroke-width': 1.5, 'stroke-dasharray': '6 4' });
+    el(s, 'text', { x: x(v) + side * 8, y: 17, 'text-anchor': side < 0 ? 'end' : 'start', class: 's' }, `${name} ${v}`);
+  }
+  for (const [a, b, n] of BINS) el(s, 'text', { x: x((a + b) / 2), y: y(n) - 7, 'text-anchor': 'middle', class: 's n halo' }, n);
+  // Bracket over the highlighted ads
+  const many = PER_AD.filter(v => v >= 15).length, b0 = x(14.5) + 1, b1 = w - 1, by = 122;
+  el(s, 'path', { d: `M${b0},${by + 8}V${by}H${b1}V${by + 8}`, fill: 'none', stroke: 'var(--accent)', 'stroke-width': 1.5 });
+  const t = el(s, 'text', { x: (b0 + b1) / 2, y: by - 12, 'text-anchor': 'middle', style: `font-size:${w < 520 ? 14 : 17}px;font-weight:600` });
+  t.textContent = w < 420 ? `${many} of ${N}: 15 or more` : `${many} of ${N} ads list 15 or more skills`;
+  el(s, 'text', { x: w / 2, y: base + 42, 'text-anchor': 'middle', class: 'm' }, 'Skills listed in the ad');
+  // Range strip: full range and middle half
+  const ry = base + 84;
+  el(s, 'line', { x1: x(PER_AD[0]), x2: x(PER_AD.at(-1)), y1: ry, y2: ry, stroke: 'var(--rest)', 'stroke-width': 2, 'stroke-linecap': 'round' });
+  el(s, 'rect', { x: x(Q1), y: ry - 5, width: x(Q3) - x(Q1), height: 10, rx: 4, fill: 'var(--text)' });
+  el(s, 'text', { x: x(Q1), y: ry + 24, class: 's' }, w < 420 ? 'Middle half: 8–17' : 'Middle half of the ads: 8 to 17 skills');
+  el(s, 'text', { x: x(PER_AD[0]) - 2, y: ry - 10, class: 'm' }, `Fewest ${PER_AD[0]}`);
+  el(s, 'text', { x: x(PER_AD.at(-1)), y: ry - 10, 'text-anchor': 'end', class: 'm' }, `Most ${PER_AD.at(-1)}`);
+  for (const [a, b, n] of BINS)
+    tipOn(el(s, 'rect', { class: 'hit', x: x(a - .5), y: top, width: x(b + .5) - x(a - .5), height: base - top }), `${a}–${b} skills: ${ads(n)} (${Math.round(100 * n / N)}%)`);
+}
+
+function topBars() {
+  const row = 22, H = TOP.length * row + 26, L = 84, [s, w] = stage('bars', H, 'Ads naming each of the 16 most common skills');
+  const x = n => L + n / N * (w - L), end = TOP.length * row;
+  TOP.forEach(([name, n], i) => {
+    const y = i * row + 4;
+    el(s, 'text', { x: L - 10, y: y + 11, 'text-anchor': 'end' }, name);
+    el(s, 'rect', { x: L, y, width: w - L, height: 14, fill: 'var(--wash)' });
+    el(s, 'path', { d: barRight(L, y, x(n) - L, 14), fill: 'var(--accent)' });
+    el(s, 'text', { x: x(n) + 7, y: y + 11.5, class: 's n' }, n);
+    tipOn(el(s, 'rect', { class: 'hit', x: 0, y: i * row, width: w, height: row }), `${name}: ${n} of ${N} ads (${Math.round(100 * n / N)}%)`);
+  });
+  el(s, 'text', { x: L, y: end + 18, class: 'm n' }, '0');
+  el(s, 'text', { x: w, y: end + 18, 'text-anchor': 'end', class: 'm n' }, `All ${N} ads`);
+}
+
+function curve(id = 'curve', H = TOP.length * 22 + 26) {
+  const top = 10, base = H - 44, L = 40, [s, w] = stage(id, H, 'Cumulative share of mentions by number of skills');
+  const K = FREQ.length, x = k => L + k / K * (w - L), y = p => base - p / 100 * (base - top);
+  const once = FREQ.indexOf(1), rule = Math.round(.2 * K);
+  el(s, 'rect', { x: x(once), y: top, width: x(K) - x(once), height: base - top, fill: 'var(--wash)' });
+  for (const p of [0, 20, 40, 60, 80, 100]) {
+    el(s, 'line', { x1: L, x2: w, y1: y(p) + .5, y2: y(p) + .5, stroke: p ? 'var(--line)' : 'var(--rest)' });
+    el(s, 'text', { x: L - 8, y: y(p) + 4.5, 'text-anchor': 'end', class: 'm n' }, p + '%');
+  }
+  for (const k of [100, 200, 300, K]) el(s, 'text', { x: x(k), y: base + 20, 'text-anchor': k === K ? 'end' : 'middle', class: 'm n' }, k);
+  el(s, 'text', { x: L, y: base + 20, class: 'm n' }, 0);
+  el(s, 'text', { x: (L + w) / 2, y: base + 40, 'text-anchor': 'middle', class: 'm' }, 'Number of skills, most common first');
+  // Gap between the 80/20 rule and the data, at the same number of skills
+  el(s, 'line', { x1: x(rule), x2: x(rule), y1: y(80), y2: y(CUM[rule]), stroke: 'var(--text)', 'stroke-width': 1.5, 'stroke-dasharray': '6 4' });
+  el(s, 'path', { d: CUM.map((p, k) => `${k ? 'L' : 'M'}${x(k)},${y(p)}`).join(''), fill: 'none', stroke: 'var(--accent)', 'stroke-width': 2, 'stroke-linejoin': 'round' });
+  const dot = (k, p, hollow) => el(s, 'circle', { cx: x(k), cy: y(p), r: 5, fill: hollow ? '#fff' : 'var(--accent)', stroke: hollow ? 'var(--text)' : '#fff', 'stroke-width': 2 });
+  const note = (k, p, dx, dy, bold, rest) => { const t = el(s, 'text', { x: x(k) + dx, y: y(p) + dy }); const b = document.createElementNS(NS, 'tspan'); b.setAttribute('class', 's'); b.textContent = bold; t.append(b, rest); };
+  dot(rule, 80, true); note(rule, 80, 11, -9, '80%', w < 380 ? ' if 80/20 held' : ` if 80/20 held (${rule} skills)`);
+  dot(rule, CUM[rule]); note(rule, CUM[rule], 11, 14, Math.round(CUM[rule]) + '%', ` in reality (${rule} skills)`);
+  dot(20, CUM[20]); note(20, CUM[20], 11, 17, Math.round(CUM[20]) + '%', ' for the top 20');
+  const mid = (x(once) + w) / 2, one = K - once;
+  el(s, 'text', { x: mid, y: base - 28, 'text-anchor': 'middle', class: 's' }, w < 380 ? `${one} skills: one ad each` : `${one} skills appear in one ad only`);
+  el(s, 'text', { x: mid, y: base - 11, 'text-anchor': 'middle', class: 'm' }, `${Math.round(100 * one / K)}% of all different skills`);
+  crosshair(s, { x, y, L, w, top, base, K });
+}
+
+function curveB() {
+  const H = 440, top = 12, base = H - 54, L = 66, [s, w] = stage('curveB', H, 'Cumulative share of mentions compared with an ideal 80/20 curve');
+  const K = FREQ.length, x = k => L + k / K * (w - L), y = p => base - p / 100 * (base - top);
+  const core = FREQ.indexOf(1), rule = Math.round(.2 * K), TOPN = 20;
+  // Pareto curve through "20% of skills, 80% of mentions": share = (k / K) ^ (ln .8 / ln .2)
+  const ideal = k => 100 * (k / K) ** (Math.log(.8) / Math.log(.2));
+  const path = (f, a, b, step = 1) => { let d = ''; for (let k = a; k < b; k += step) d += `${d ? 'L' : 'M'}${x(k).toFixed(1)},${y(f(k)).toFixed(1)}`; return d + `L${x(b).toFixed(1)},${y(f(b)).toFixed(1)}`; };
+  const real = k => CUM[k], txt = (px, py, str, cls = '', anchor = 'start') => el(s, 'text', { x: px, y: py, class: cls, 'text-anchor': anchor }, str);
+  // Fills: gap between the curves, and the long tail under the line
+  let back = ''; for (let k = K; k >= 0; k--) back += `L${x(k).toFixed(1)},${y(CUM[k]).toFixed(1)}`;
+  el(s, 'path', { d: path(ideal, 0, K, .5) + back + 'Z', fill: 'var(--text)', 'fill-opacity': .06 });
+  el(s, 'path', { d: path(real, core, K) + `V${base}H${x(core)}Z`, fill: 'var(--tail)', 'fill-opacity': .1 });
+  for (const p of [0, 20, 40, 60, 80, 100]) {
+    el(s, 'line', { x1: L, x2: w, y1: y(p) + .5, y2: y(p) + .5, stroke: p ? 'var(--line)' : 'var(--rest)' });
+    txt(L - 8, y(p) + 4.5, p + '%', 'm n', 'end');
+  }
+  for (const [k, label, anchor] of [[0, '0', 'middle'], [TOPN, String(TOPN), 'middle'], [rule, `${rule} (20%)`, 'middle'], [K, `${K} (100%)`, 'end']]) {
+    el(s, 'line', { x1: x(k), x2: x(k), y1: base, y2: base + 6, stroke: 'var(--rest)' });
+    txt(x(k), base + 21, label, 'm n', anchor);
+  }
+  txt((L + w) / 2, base + 46, 'Number of different skills (most common first)', 's', 'middle');
+  txt(0, 0, 'Share of all skill mentions', 's', 'middle').setAttribute('transform', `translate(13 ${(top + base) / 2}) rotate(-90)`);
+  // Drop lines for the top 20, and the gap at 20% of the skills
+  el(s, 'path', { d: `M${L},${y(CUM[TOPN])}H${x(TOPN)}V${base}`, fill: 'none', stroke: 'var(--muted)', 'stroke-width': 1.5, 'stroke-dasharray': '1.5 3.5', 'stroke-linecap': 'round' });
+  el(s, 'path', { d: path(ideal, 0, K, .5), fill: 'none', stroke: 'var(--muted)', 'stroke-width': 1.5, 'stroke-dasharray': '6 4' });
+  el(s, 'line', { x1: x(rule), x2: x(rule), y1: y(80), y2: y(CUM[rule]), stroke: 'var(--text)', 'stroke-width': 1.5 });
+  el(s, 'path', { d: path(real, core, K), fill: 'none', stroke: 'var(--tail)', 'stroke-width': 2.5 });
+  el(s, 'path', { d: path(real, 0, core), fill: 'none', stroke: 'var(--accent)', 'stroke-width': 2.5, 'stroke-linejoin': 'round' });
+  const dot = (k, p, fill, ring = '#fff') => el(s, 'circle', { cx: x(k), cy: y(p), r: 5, fill, stroke: ring, 'stroke-width': 2 });
+  dot(rule, 80, '#fff', 'var(--text)'); dot(rule, CUM[rule], 'var(--tail)'); dot(TOPN, CUM[TOPN], 'var(--accent)');
+  // Labels
+  const rx = x(rule), pct = Math.round(CUM[rule]);
+  txt(rx + 11, y(80) + 18, '80% expected', 's');
+  txt(rx + 11, y(CUM[rule]) + 18, `${pct}% actual`, 's');
+  txt(rx + 11, y(66), `Gap: ${80 - pct}%`, 's m');
+  crosshair(s, { x, y, L, w, top, base, K, color: k => k > core ? 'var(--tail)' : 'var(--accent)' });
+}
+
+function crosshair(s, { x, y, L, w, top, base, K, color = () => 'var(--accent)' }) {
+  const cross = el(s, 'g', { visibility: 'hidden' }), cl = el(cross, 'line', { y1: top, y2: base, stroke: 'var(--rest)' }), cd = el(cross, 'circle', { r: 5, fill: 'var(--accent)', stroke: '#fff', 'stroke-width': 2 });
+  const hit = el(s, 'rect', { class: 'hit', x: L, y: top, width: w - L, height: base - top, tabindex: 0, role: 'slider', 'aria-label': 'Number of skills', 'aria-valuemin': 1, 'aria-valuemax': K, 'aria-valuenow': 20 });
+  let at = 20;
+  const go = (k, px, py) => {
+    at = Math.max(1, Math.min(K, k)); const text = `Top ${at}: ${CUM[at].toFixed(1)}% of mentions`, r = s.getBoundingClientRect();
+    cross.setAttribute('visibility', 'visible'); cl.setAttribute('x1', x(at)); cl.setAttribute('x2', x(at)); cd.setAttribute('cx', x(at)); cd.setAttribute('cy', y(CUM[at])); cd.setAttribute('fill', color(at));
+    hit.setAttribute('aria-valuenow', at); hit.setAttribute('aria-valuetext', text); showTip(text, px ?? r.x + x(at), py ?? r.y + y(CUM[at]));
+  };
+  const off = () => { cross.setAttribute('visibility', 'hidden'); hideTip(); };
+  hit.addEventListener('pointermove', e => { const r = s.getBoundingClientRect(); go(Math.round((e.clientX - r.x - L) / (w - L) * K), e.clientX, r.y + y(CUM[at])); });
+  hit.addEventListener('pointerleave', off); hit.addEventListener('blur', off);
+  hit.addEventListener('focus', () => hit.matches(':focus-visible') && go(at));
+  hit.addEventListener('keydown', e => { const d = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1, PageUp: 20, PageDown: -20 }[e.key]; if (d) { e.preventDefault(); go(at + d); } });
+}
+
+function experience() {
+  for (const [name, n, color, ink] of EXPERIENCE) {
+    const pct = Math.round(100 * n / N), d = document.createElement('div');
+    d.style.cssText = `flex:${n} 1 0;min-width:0;background:var(${color});color:${ink}`; d.textContent = pct + '%';
+    tipOn(d, `${name}: ${n} of ${N} ads (${pct}%)`); $('seg').append(d);
+    const li = document.createElement('li'), i = document.createElement('i'); i.style.background = `var(${color})`; li.append(i, name); $('leg').append(li);
+  }
+}
+
+function table(id, head, rows) {
+  const t = document.createElement('table'), tr = (cells, tag) => { const r = t.insertRow(); cells.forEach(c => { const e = document.createElement(tag); e.textContent = c; r.append(e); }); };
+  tr(head, 'th'); rows.forEach(r => tr(r, 'td')); $(id).append(t);
+}
+table('t1', ['Skills listed', 'Ads'], BINS.map(([a, b, n]) => [`${a}–${b}`, n]));
+table('t1', ['Measure', 'Skills'], [['Fewest', 2], ['Median', MEDIAN], ['Average', MEAN], ['Middle half', '8–17'], ['Most', 39]]);
+table('t2', ['Skill', 'Ads'], TOP);
+table('t2', ['Skills, most common first', 'Share of mentions'], [16, 20, 87, 311, 434].map(k => [`Top ${k}`, CUM[k].toFixed(1) + '%']));
+table('t2', ['Named in', 'Skills'], [['5 or more ads', TOP.length], ...LOWER.map(([a, k]) => [ads(a), k])]);
+table('t3', ['Minimum experience', 'Ads'], EXPERIENCE.map(e => [e[0], e[1]]));
+
+experience();
+const draw = () => { hideTip(); histogram(); topBars(); curve(); curve('curveA', 430); curveB(); };
+draw();
+let last = innerWidth; addEventListener('resize', () => { if (innerWidth !== last) { last = innerWidth; draw(); } });
+</script>
+</body>
+</html>

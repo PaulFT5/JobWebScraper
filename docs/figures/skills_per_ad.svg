@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-10 0 940 360" width="940" height="360" font-family="'Schibsted Grotesk','Segoe UI',Arial,sans-serif">
+<title>Skills listed per Entry IT ad</title>
+<desc>46 ads from JobsDatabase.sqlite, drawn 2026-12-28 by docs/figures/skills_per_ad.py</desc>
+<rect x="-10" width="940" height="360" fill="#fff"/>
+<path fill="#a9afb8" d="M1.0,300V253.0q0,-4 4,-4h105.0q4,0 4,4V300Z"/>
+<path fill="#a9afb8" d="M116.0,300V66.0q0,-4 4,-4h105.0q4,0 4,4V300Z"/>
+<path fill="#a9afb8" d="M231.0,300V66.0q0,-4 4,-4h105.0q4,0 4,4V300Z"/>
+<path fill="#257de0" d="M346.0,300V202.0q0,-4 4,-4h105.0q4,0 4,4V300Z"/>
+<path fill="#257de0" d="M461.0,300V219.0q0,-4 4,-4h105.0q4,0 4,4V300Z"/>
+<path fill="#257de0" d="M576.0,300V287.0q0,-4 4,-4h105.0q4,0 4,4V300Z"/>
+<path fill="#257de0" d="M691.0,300V270.0q0,-4 4,-4h105.0q4,0 4,4V300Z"/>
+<path fill="#257de0" d="M806.0,300V287.0q0,-4 4,-4h105.0q4,0 4,4V300Z"/>
+<path d="M0,300.5H920" stroke="#a9afb8"/>
+<path d="M264.5,12V300" stroke="#111" stroke-width="1.5" stroke-dasharray="6 4"/>
+<path d="M319.5,12V300" stroke="#111" stroke-width="1.5" stroke-dasharray="6 4"/>
+<path d="M346.0,158.0V150.0H919V158.0" fill="none" stroke="#257de0" stroke-width="1.5"/>
+<text x="57.5" y="241.0" text-anchor="middle" fill="#111" font-size="14" font-weight="600" stroke="#fff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">3</text>
+<text x="57.5" y="322.0" text-anchor="middle" fill="#5f6368" font-size="14" font-weight="400">0–4</text>
+<text x="172.5" y="54.0" text-anchor="middle" fill="#111" font-size="14" font-weight="600" stroke="#fff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">14</text>
+<text x="172.5" y="322.0" text-anchor="middle" fill="#5f6368" font-size="14" font-weight="400">5–9</text>
+<text x="287.5" y="54.0" text-anchor="middle" fill="#111" font-size="14" font-weight="600" stroke="#fff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">14</text>
+<text x="287.5" y="322.0" text-anchor="middle" fill="#5f6368" font-size="14" font-weight="400">10–14</text>
+<text x="402.5" y="190.0" text-anchor="middle" fill="#111" font-size="14" font-weight="600" stroke="#fff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">6</text>
+<text x="402.5" y="322.0" text-anchor="middle" fill="#5f6368" font-size="14" font-weight="400">15–19</text>
+<text x="517.5" y="207.0" text-anchor="middle" fill="#111" font-size="14" font-weight="600" stroke="#fff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">5</text>
+<text x="517.5" y="322.0" text-anchor="middle" fill="#5f6368" font-size="14" font-weight="400">20–24</text>
+<text x="632.5" y="275.0" text-anchor="middle" fill="#111" font-size="14" font-weight="600" stroke="#fff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">1</text>
+<text x="632.5" y="322.0" text-anchor="middle" fill="#5f6368" font-size="14" font-weight="400">25–29</text>
+<text x="747.5" y="258.0" text-anchor="middle" fill="#111" font-size="14" font-weight="600" stroke="#fff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">2</text>
+<text x="747.5" y="322.0" text-anchor="middle" fill="#5f6368" font-size="14" font-weight="400">30–34</text>
+<text x="862.5" y="275.0" text-anchor="middle" fill="#111" font-size="14" font-weight="600" stroke="#fff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">1</text>
+<text x="862.5" y="322.0" text-anchor="middle" fill="#5f6368" font-size="14" font-weight="400">35–39</text>
+<text x="256.5" y="24.0" text-anchor="end" fill="#111" font-size="14" font-weight="600">Median 11</text>
+<text x="327.5" y="24.0" text-anchor="start" fill="#111" font-size="14" font-weight="600">Average 13.4</text>
+<text x="633.0" y="137.0" text-anchor="middle" fill="#111" font-size="18" font-weight="600">15 of 46 ads list 15 or more skills</text>
+<text x="460.0" y="346.0" text-anchor="middle" fill="#5f6368" font-size="14" font-weight="400">Skills listed in the ad</text>
+</svg>
